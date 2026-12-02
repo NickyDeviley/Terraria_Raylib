@@ -1,24 +1,37 @@
-#include "Config.h"
+#ifndef TILEMANAGER_H
+#define TILEMANAGER_H
 
+#include "Config.h"
 #include "raylib.h"
 #include <iostream>
 #include <stdint.h>
+#include <vector>
 
-#ifndef TILEMANAGER_H
-#define TILEMANAGER_H
+typedef enum TileType : uint8_t
+{
+	air = 0,
+	dirt = 1,
+	grass = 2,
+	stone = 3,
+	sand = 4
+} TileID;
 
 // EXP (Nicky): Struct que representa os tiles individuais
 typedef struct IndividualTile
 {
-	uint8_t ID;				// Identificador do tile (65.536)
-	bool isSolid;			// O bloco é sólido
-	uint8_t rigidValue;		// O quão difícil é quebrar esse tile
-
-	Color tColor;			// Cor que presenta o tile (Temporário)
-
+	TileID ID;					// Identificador do tile
+	std::string name;			// Nome do tile
+	bool isSolid;				// O bloco é sólido
+	uint8_t rigidValue;			// O quão difícil é quebrar esse tile
+	Color tColor;				// Cor que presenta o tile (Temporário)
+	//Image tileImage;			// Imagem do tile
 } ObjectTile, Tile;
 
-ObjectTile createTile(void);
-void inputTiles(void);
+int8_t tileInput(void);
+void deleteTiles(void);
+
+// vector for the instanciate Tiles
+extern std::vector<ObjectTile> instanciateTiles;
+extern uint8_t tileSize;
 
 #endif

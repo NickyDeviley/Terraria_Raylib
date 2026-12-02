@@ -20,17 +20,27 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ✅ Câmera;
 
-⏳ Hitbox por aproximação;
+✅ Hitbox por aproximação;
 
-⏳ Sprites e mais tiles;
+✅ Ler informações dos tiles de um TXT;
 
-⏳ Ler informações dos tiles de um TXT;
+⏳ Geração procedural de mundo;
+
+⏳ Salvar mundo em um arquivo;
+
+⏳ Carregar mundo de um arquivo;
 
 ⏳ Atualização do input;
 
+⏳ Ajuste/limitação da câmera nas bordas do mundo;
+
+⏳ Sprites e mais tiles;
+
+⏳ User Interface;
+
 ## Próximo passo:
 
-Vou implementar um calculo dinâmico para a hitbox dos tiles, apenas para os tiles mais próximos do jogador otimizando o código. Também irei atualizar o input substituindo os condicionais.
+Vou ler as informações dos tiles de um arquivo txt e alocar pelo menos 4 tiles na memória.
 
 ## Referência:
 

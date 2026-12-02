@@ -1,51 +1,189 @@
 #include "Principal/Managers/WorldManager.h"
-
 #include "Config.h"
-
 #include "Entities/Player/Player.h"
 #include "Principal/Managers/TileManager.h"
-
 #include "raylib.h"
 #include <iostream>
+#include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h>
 
-// EXP (Nicky): Método que gera o mundo do jogo
-void generateWorld(InfoTile *WorldMap)
+// world Pointer
+InfoTile *world {};
+
+// Methods to generate the world
+internalMethod int8_t allocateWorld(int32_t);
+
+// Methods used to create the terrain
+internalMethod void terrainWorm(InfoTile *);
+internalMethod void longCaveWorm(InfoTile *);
+internalMethod void shortCaveWorm(InfoTile *);
+internalMethod void cheeseCaveWorm(InfoTile *);
+
+// INFO (Nicky): Method to create the world when
+// the player creates a new one
+void generateWorld(wSize worldProportions)
 {
-	// Lógica para a geração do mundo
+	// Create the pointer to receive the
+	// world address in heap memory
+	int8_t isWorldInstanciate {0};
+
+	switch (worldProportions)
+	{
+		case SMALL: {
+			isWorldInstanciate = allocateWorld(smallWorldSize);
+		} break;
+		case MEDIUM: {
+			isWorldInstanciate = allocateWorld(mediumWorldSize);
+		} break;
+		case LARGE: {
+			isWorldInstanciate = allocateWorld(largeWorldSize);
+		} break;
+	};
+
+	// Verify if the world is allocated on memory
+	// and return a error if it's not
+	if (isWorldInstanciate != 0)
+	{
+		std::cout << "ERRO AO GERAR O MUNDO!" << std::endl;
+	}
+
+	// Continue the world generation
+
 }
 
-// EXP (Nicky): Método que desenha o mundo do jogo utilizando
-// condicionais e laços para desenhar apenas os tiles na tela
-void drawWorld(Player *player, ObjectTile *tile, int32_t *test)
+// INFO (Nicky): Method to draw the world of the game
+void drawWorld()
 {
-	// Camera
-	uint32_t camX = player->worldPosX - player->screenPosX;
-	uint32_t camY = player->worldPosY - player->screenPosY;
+	// Calculate the câmera position on the world
+	const int32_t camX = (player->worldPosX - player->screenPosX);
+	const int32_t camY = (player->worldPosY - player->screenPosY);
 
-	for (int i = 0; i < 10; ++i)
+	// col = coluna
+	// row = linha
+	int32_t startCol { (camX / tileSize) - 1 };
+	int32_t endCol { ((camX + NM_WINDOW_WIDTH) / tileSize) + 1 };
+	int32_t startRow { (camY / tileSize) - 1 };
+	int32_t endRow { ((camY + NM_WINDOW_HEIGHT) / tileSize) + 1 };
+
+	// Limit
+	// NOTE (Nicky): Change the size and make this automatic
+	if (startCol < 0) {startCol = 0;}
+	if (startRow < 0) {startRow = 0;}
+	if (endCol > SMALL_WIDTH) {endCol = SMALL_WIDTH - 1;}
+	if (endRow > SMALL_HEIGHT) {endRow = SMALL_HEIGHT - 1;}
+
+	int32_t index {0};
+	for (int i = startRow; i <= endRow; ++i)
 	{
-		for (int j = 0; j < 10; ++j)
+		for (int j = startCol; j <= endCol; ++j)
 		{
 			// Calc position of the tiles on world
-			uint32_t tileWorldPosX = j * tileSize;
-			uint32_t tileWorldPosY = i * tileSize;
+			int32_t tileWorldPosX = j * tileSize;
+			int32_t tileWorldPosY = i * tileSize;
 
 			// Calc position of the tiles on screen
-			uint32_t tileScreenX = tileWorldPosX - camX;
-			uint32_t tileScreenY = tileWorldPosY - camY;
+			int32_t tileScreenX = tileWorldPosX - camX;
+			int32_t tileScreenY = tileWorldPosY - camY;
 
-			// NOTE (Nicky): Substituir condicional
-			// por um map de tiles com ID
-			if (tile->ID == test[i])
+			if (tileScreenX > (tileSize * (-1)) &&
+				tileScreenX < NM_WINDOW_WIDTH &&
+				tileScreenY >(tileSize * (-1)) &&
+				tileScreenY < NM_WINDOW_HEIGHT)
 			{
-				// Draw Tiles with color
-				DrawRectangle(tileScreenX,
-							  tileScreenY,
-							  tileSize,
-							  tileSize,
-							  tile->tColor);
+				// NOTE (Nicky): Substituir condicional
+				// por um vector/array/map de tiles e
+				// deixar o calculo da index automático
+				// baseado no tamanho do mundo
+				index = (i * SMALL_WIDTH) + j;
+				for (int qtdTile = 0; qtdTile < instanciateTiles.size(); ++qtdTile)
+				{
+					if (world[index].tileID == instanciateTiles[qtdTile].ID)
+					{
+						DrawRectangle(tileScreenX,
+									  tileScreenY,
+									  tileSize,
+									  tileSize,
+									  instanciateTiles[qtdTile].tColor);
+					}
+				}
 			}
 		}
 	}
+}
+
+// INFO (Nicky): Method to allocate the world
+// on the heap memory
+internalMethod 
+int8_t allocateWorld(int32_t worldFullSize)
+{
+	world = (InfoTile *) calloc((size_t)worldFullSize, sizeof(InfoTile));
+	if (world == NULL)
+	{
+		std::cout << "ERRO AO ALOCAR O MUNDO NA HEAP!" << std::endl;
+		return(-1);
+	}
+
+	return(0);
+}
+
+// INFO (Nicky): Method to load the world from a text archive
+// eventually i will update to use a binary personal files
+int8_t openSavedWorld(int32_t* world)
+{
+	// Create the aux variables
+	int32_t index{ 0 };
+	const char* fileLoc{ RESOURCES_PATH "Maps/World01.txt" };
+
+	// Open archive
+	FILE* map{ fopen(fileLoc, "r") };
+
+	// Verify if the file is open
+	if (map == NULL)
+	{
+		std::cout << "\nERRO AO CARREGAR O MAPA!" << std::endl;
+		return(-1);	// FAILURE
+	}
+
+	// Read the saved line
+	while (fscanf(map, "%d", &(world[index])) != EOF)
+	{
+		++index;
+	}
+
+	fclose(map);
+
+	return(0);	// SUCCESS
+}
+
+// INFO (Nicky): Method to generate the surface of the world
+internalMethod 
+void terrainWorm(InfoTile *world)
+{}
+
+// INFO (Nicky): Method to generate the caves
+internalMethod 
+void longCaveWorm(InfoTile *world)
+{}
+
+// INFO (Nicky): Method to generate short Caves
+internalMethod 
+void shortCaveWorm(InfoTile *world)
+{}
+
+// INFO (Nicky): Method to generate some rounded caves
+internalMethod 
+void cheeseCaveWorm(InfoTile *world)
+{}
+
+// INFO (Nicky): Method to saved the world and 
+// deallocate the memory
+void closeWorld()
+{
+	// Save the map in archive
+
+
+	// Free Memory
+	free(world);
+	world = nullptr;
 }

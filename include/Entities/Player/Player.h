@@ -1,14 +1,13 @@
-#include "Entities/Direction.h"
-
-#include "Principal/Managers/PhysicsManager.h"
-
-#include "raylib.h"
-#include <stdint.h>
-
 #ifndef PLAYER_H
 #define PLAYER_H
 
-// EXP (Nicky): Struct que representa o player no jogo
+// Include cabecalhos
+#include "Entities/Direction.h"
+#include "Principal/Hitbox.h"
+#include "raylib.h"
+#include <stdint.h>
+
+// INFO (Nicky): Struct que representa o player no jogo
 typedef struct GamePlayer
 {
 	uint8_t sizeX;
@@ -21,22 +20,27 @@ typedef struct GamePlayer
 	float worldLastPosY;
 	bool isColliding;
 	int8_t speed;
-	Color playerColor;
-
-	PlayerHitbox hb;
+	Color playerColor;				// Temporary
+	PlayerHitbox hitb;
 	Direction direction {RIGHT};
 
 } Player;
 
-void drawPlayer(Player *);
-void movePlayer(Player *);
+// Player
+extern Player* player;
+
+// Methods from Player
+void createPlayer(void);
+void deletePlayer(void);
+void drawPlayer(void);
+void movePlayer(void);
 
 // INLINE METHODS
-inline void updateCollision(Player* player)
+inline void updateCollision()
 {
-	player->hb = { player->worldPosX, player->worldPosY,
-				   player->worldPosX + player->sizeX,
-				   player->worldPosY + player->sizeY };
+	player->hitb = { player->worldPosX, player->worldPosY,
+				     player->worldPosX + player->sizeX,
+				     player->worldPosY + player->sizeY };
 }
 
 #endif
