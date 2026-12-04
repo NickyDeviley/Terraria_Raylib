@@ -74,8 +74,8 @@ void drawWorld()
 	// NOTE (Nicky): Change the size and make this automatic
 	if (startCol < 0) {startCol = 0;}
 	if (startRow < 0) {startRow = 0;}
-	if (endCol > SMALL_WIDTH) {endCol = SMALL_WIDTH - 1;}
-	if (endRow > SMALL_HEIGHT) {endRow = SMALL_HEIGHT - 1;}
+	if (endCol >= SMALL_WIDTH) {endCol = SMALL_WIDTH - 1;}
+	if (endRow >= SMALL_HEIGHT) {endRow = SMALL_HEIGHT - 1;}
 
 	int32_t index {0};
 	for (int i = startRow; i <= endRow; ++i)
@@ -102,13 +102,18 @@ void drawWorld()
 				index = (i * SMALL_WIDTH) + j;
 				for (int qtdTile = 0; qtdTile < instanciateTiles.size(); ++qtdTile)
 				{
-					if (world[index].tileID == instanciateTiles[qtdTile].ID)
+					if (world[index].tileID == instanciateTiles[qtdTile].ID &&
+						world[index].tileID != TileType::air)
 					{
-						DrawRectangle(tileScreenX,
-									  tileScreenY,
-									  tileSize,
-									  tileSize,
-									  instanciateTiles[qtdTile].tColor);
+						Rectangle source {(float)world[index].frameX, 
+										  (float)world[index].frameY,
+										  (float)tileSize, (float)tileSize};
+
+						DrawTextureRec(tileSheet, 
+									   source,
+									  {(float)tileScreenX,
+									   (float)tileScreenY},
+									   RAYWHITE);
 					}
 				}
 			}
@@ -188,7 +193,8 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight)
 	int upOrDownAux {0};
 	int littleCurvesAux {0};
 	int roughCurvesAux {0};
-	
+	int randomSprite {0};
+
 	for (int32_t i = 0; i < worldWidth; ++i)
 	{
 		for (int32_t j = firstTilePosition;
@@ -197,15 +203,20 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight)
 		{
 			// Transform a 2D position in a 1D index
 			index = i + j * worldWidth;
+			randomSprite = littleCurves(generator);
 
 			if (j == firstTilePosition)
 			{
 				world[index].tileID = TileType::grass;
+				world[index].frameX = 64;
+				world[index].frameY = (randomSprite != 0) ? 32 : 0 ;
 			}
 			else
 			{
 				// Filled the world with dirt tiles
 				world[index].tileID = TileType::dirt;
+				world[index].frameX = 0;
+				world[index].frameY = (randomSprite != 0) ? 32 : 0;
 			}
 		}
 

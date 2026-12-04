@@ -14,6 +14,8 @@ typedef struct MapTile
 {
 	TileID tileID = air;
 	//uint8_t wasllID;
+	uint16_t frameX;
+	uint16_t frameY;
 
 } InfoTile;
 

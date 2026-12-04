@@ -167,6 +167,7 @@ void initGame(void)
 	tileInput();
 	createPlayer();
 	generateWorld(sizeOfTheWorld);
+	getTileSheet();
 }
 
 internalMethod

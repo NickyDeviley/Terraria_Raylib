@@ -4,9 +4,9 @@
 
 Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utilizando C++ e a biblioteca Raylib, incorporando recursos autorais (como assets, músicas e efeitos sonoros). O objetivo central é estudar desenvolvimento de jogos desde fundamentos até técnicas mais avançadas.
 
-## Dia 005: Sistema de movimentação atualizado, geração procedural de mundo em desenvolvimento e sistema de hitbox finalizado.
+## Dia 006: Sprites de tiles adicionados.
 
-![Day_006_Gif](./ProgressImages/Day005.gif)
+![Day_006_Gif](./ProgressImages/Day006.gif)
 
 ## Lista:
 
@@ -28,7 +28,7 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ⏳ Salvar mundo em um arquivo;
 
-⏳ Carregar mundo de um arquivo;
+✅ Carregar mundo de um arquivo;
 
 ✅ Atualização do input;
 
@@ -36,7 +36,7 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ⏳ Gravidade;
 
-⏳ Sprites e mais tiles;
+✅ Sprites e mais tiles;
 
 ⏳ User Interface;
 

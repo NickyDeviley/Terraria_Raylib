@@ -23,15 +23,17 @@ typedef struct IndividualTile
 	std::string name;			// Nome do tile
 	bool isSolid;				// O bloco é sólido
 	uint8_t rigidValue;			// O quão difícil é quebrar esse tile
-	Color tColor;				// Cor que presenta o tile (Temporário)
+	//Color tColor;				// Cor que presenta o tile (Temporário)
 	//Image tileImage;			// Imagem do tile
 } ObjectTile, Tile;
 
 int8_t tileInput(void);
 void deleteTiles(void);
+void getTileSheet(void);
 
 // vector for the instanciate Tiles
 extern std::vector<ObjectTile> instanciateTiles;
 extern uint8_t tileSize;
+extern Texture2D tileSheet;
 
 #endif

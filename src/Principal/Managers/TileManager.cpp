@@ -9,6 +9,7 @@
 // vector for the instanciate tiles
 std::vector<ObjectTile> instanciateTiles;
 uint8_t tileSize{ NM_TILE_SIZE * NM_SIZE_SCALE };
+Texture2D tileSheet;
 
 // EXP (Nicky): Função que cria os tiles
 internalMethod
@@ -17,20 +18,8 @@ void createTile(TileID ID,
 				bool isSolid,
 				uint8_t rigidValue)
 {
-	// Temporary
-	Color cor {NULL};
-	switch (ID)
-	{
-		case air: {cor = BLUE;} break;
-		case dirt: {cor = BROWN;} break;
-		case grass: {cor = DARKGREEN;} break;
-		case stone: {cor = GRAY;} break;
-		case sand: {cor = YELLOW;} break;
-	}
-	// Temporary
-
 	// Generate a tile with the informations
-	ObjectTile newTile {ID, name, isSolid, rigidValue, cor};
+	ObjectTile newTile {ID, name, isSolid, rigidValue};
 
 	// Put the tile on the vector
 	instanciateTiles.push_back(newTile);
@@ -82,8 +71,6 @@ int8_t tileInput(void)
 
 		// NOTE (Nicky): We use one image first, after
 		// a time we change to a tileMap
-		
-		
 		// Get Tile Map
 		// Crop the Images
 
@@ -103,4 +90,16 @@ void deleteTiles()
 
 	// DEBUG
 	//std::cout << "Tiles Deletados!" << std::endl;
+}
+
+void getTileSheet()
+{
+	Image tileImage = LoadImage(RESOURCES_PATH "Tiles/Tiles.png");
+
+	ImageResizeNN(&tileImage, 64 * NM_SIZE_SCALE, 64 * NM_SIZE_SCALE);
+
+	tileSheet = LoadTextureFromImage(tileImage);
+	SetTextureFilter(tileSheet, TEXTURE_FILTER_POINT);
+
+	UnloadImage(tileImage);
 }
