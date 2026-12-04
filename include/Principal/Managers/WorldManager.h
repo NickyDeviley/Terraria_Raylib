@@ -13,7 +13,7 @@
 typedef struct MapTile
 {
 	TileID tileID = air;
-	//uint8_t wallID;
+	//uint8_t wasllID;
 
 } InfoTile;
 

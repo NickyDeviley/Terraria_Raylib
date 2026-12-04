@@ -10,7 +10,10 @@
 // Vector de hitbox
 std::vector<Hitbox>worldTilesHitbox;
 
-void calcHitboxNextToThePlayer(int32_t X, int32_t Y)
+void calcHitboxNextToThePlayer(int32_t X, 
+							   int32_t Y, 
+							   int32_t worldWidth, 
+							   int32_t worldHeight)
 {
 	// Clear the hitboxes
 	worldTilesHitbox.clear();
@@ -25,16 +28,14 @@ void calcHitboxNextToThePlayer(int32_t X, int32_t Y)
 		for (int j = -2; j <= 2; ++j)
 		{
 			hitbox_X = X + j;
-			if (hitbox_Y < 0 || hitbox_Y >= SMALL_HEIGHT) {continue;}
-			if (hitbox_X < 0 || hitbox_X >= SMALL_WIDTH) {continue;}
+			if (hitbox_Y < 0 || hitbox_Y >= worldHeight) {continue;}
+			if (hitbox_X < 0 || hitbox_X >= worldWidth) {continue;}
 
 			for (uint8_t qtdTiles = 0; 
-				 qtdTiles < instanciateTiles.size(); 
+				 qtdTiles < instanciateTiles.size();
 				 ++qtdTiles)
 			{
-				// NOTE (Nicky): Using the macro "SMALL_WIDTH" to test
-				// i going to change and make this automatic
-				if (world[(hitbox_Y * SMALL_WIDTH) + hitbox_X].tileID == instanciateTiles[qtdTiles].ID)
+				if (world[(hitbox_Y * worldWidth) + hitbox_X].tileID == instanciateTiles[qtdTiles].ID)
 				{
 					if (instanciateTiles[qtdTiles].isSolid == true)
 					{

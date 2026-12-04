@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <random>
 
 // world Pointer
 InfoTile *world {};
@@ -15,10 +16,10 @@ InfoTile *world {};
 internalMethod int8_t allocateWorld(int32_t);
 
 // Methods used to create the terrain
-internalMethod void terrainWorm(InfoTile *);
-internalMethod void longCaveWorm(InfoTile *);
-internalMethod void shortCaveWorm(InfoTile *);
-internalMethod void cheeseCaveWorm(InfoTile *);
+internalMethod void terrainWorm(int16_t, int16_t);
+internalMethod void longCaveWorm(void);
+internalMethod void shortCaveWorm(void);
+internalMethod void cheeseCaveWorm(void);
 
 // INFO (Nicky): Method to create the world when
 // the player creates a new one
@@ -49,6 +50,9 @@ void generateWorld(wSize worldProportions)
 	}
 
 	// Continue the world generation
+
+	// Generate the Surface
+	terrainWorm(SMALL_WIDTH, SMALL_HEIGHT);
 
 }
 
@@ -123,7 +127,7 @@ int8_t allocateWorld(int32_t worldFullSize)
 		std::cout << "ERRO AO ALOCAR O MUNDO NA HEAP!" << std::endl;
 		return(-1);
 	}
-
+	std::cout << "Mundo Alocado!" << std::endl;
 	return(0);
 }
 
@@ -158,22 +162,94 @@ int8_t openSavedWorld(int32_t* world)
 
 // INFO (Nicky): Method to generate the surface of the world
 internalMethod 
-void terrainWorm(InfoTile *world)
-{}
+void terrainWorm(int16_t worldWidth, int16_t worldHeight)
+{
+	// Prepare the surface limits
+	int16_t surfaceSuperiorLimit {(worldHeight / 2) - 150};	// 450
+	int16_t surfaceInferiorLimit {(worldHeight / 2) - 100};	// 500
+
+	// Get random number between the limits to
+	// generate the surface irregular
+	std::mt19937 generator(std::random_device{}());
+	std::uniform_int_distribution<int> firstTileRandomPosition(surfaceSuperiorLimit,
+															  (surfaceInferiorLimit - 30));
+	std::uniform_int_distribution<int> lastTileRandomPosition(surfaceInferiorLimit,
+															  surfaceInferiorLimit + 30);
+	std::uniform_int_distribution<int> littleCurves(0, 1);
+	std::uniform_int_distribution<int> roughCurves(-1, 3);
+	std::uniform_int_distribution<int> upOrDown(0, 100);
+
+	// Move the worm from left side of the map
+	// to the right side of the map and put
+	// dirt tiles
+	int32_t index {0};
+	int firstTilePosition { firstTileRandomPosition(generator) };
+	int lastTilePosition { lastTileRandomPosition(generator)};
+	int upOrDownAux {0};
+	int littleCurvesAux {0};
+	int roughCurvesAux {0};
+	
+	for (int32_t i = 0; i < worldWidth; ++i)
+	{
+		for (int32_t j = firstTilePosition;
+			 j < lastTilePosition;
+			 ++j)
+		{
+			// Transform a 2D position in a 1D index
+			index = i + j * worldWidth;
+
+			if (j == firstTilePosition)
+			{
+				world[index].tileID = TileType::grass;
+			}
+			else
+			{
+				// Filled the world with dirt tiles
+				world[index].tileID = TileType::dirt;
+			}
+		}
+
+		// Defining the surface
+		upOrDownAux = upOrDown(generator);
+		littleCurvesAux = littleCurves(generator);
+		if (upOrDownAux < 25 && firstTilePosition < (surfaceInferiorLimit - 3))
+		{
+			firstTilePosition += littleCurvesAux; // Desce a posição do tile
+		}
+		else if (upOrDownAux > 75 && firstTilePosition > surfaceSuperiorLimit)
+		{
+			firstTilePosition -= littleCurvesAux; // Sobe a posição do tile
+		}
+
+
+		upOrDownAux = upOrDown(generator);
+		roughCurvesAux = roughCurves(generator);
+		if (upOrDownAux < 30 && lastTilePosition < (surfaceInferiorLimit + 30))
+		{
+			lastTilePosition += roughCurvesAux;	// Desce a posição do tile
+		}
+		else if (upOrDownAux > 70 && lastTilePosition > (surfaceInferiorLimit + 3))
+		{
+			lastTilePosition -= roughCurvesAux;	// Sobe a posição do tile
+		}
+	}
+
+	// Filled the rest to below with stones
+}
 
 // INFO (Nicky): Method to generate the caves
 internalMethod 
-void longCaveWorm(InfoTile *world)
+void longCaveWorm()
 {}
 
 // INFO (Nicky): Method to generate short Caves
 internalMethod 
-void shortCaveWorm(InfoTile *world)
+void shortCaveWorm()
 {}
 
 // INFO (Nicky): Method to generate some rounded caves
 internalMethod 
-void cheeseCaveWorm(InfoTile *world)
+void cheeseCaveWorm()
 {}
 
 // INFO (Nicky): Method to saved the world and 
@@ -186,4 +262,7 @@ void closeWorld()
 	// Free Memory
 	free(world);
 	world = nullptr;
+
+	// DEBUG
+	//std::cout << "Mundo Deletado!" << std::endl;
 }

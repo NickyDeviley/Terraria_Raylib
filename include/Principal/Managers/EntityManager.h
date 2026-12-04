@@ -16,7 +16,6 @@ typedef struct GameEntity
 	uint8_t ID;
 	uint8_t speed;
 	EntityHitbox hitb;
-	Direction dir;
 } Entity, Enemy, NPC;
 
 void drawEntities(void);

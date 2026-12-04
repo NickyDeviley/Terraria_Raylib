@@ -4,9 +4,9 @@
 
 Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utilizando C++ e a biblioteca Raylib, incorporando recursos autorais (como assets, músicas e efeitos sonoros). O objetivo central é estudar desenvolvimento de jogos desde fundamentos até técnicas mais avançadas.
 
-## Dia 003: Câmera adicionada, iniciada lógica de Hitbox por aproximação, tileGrid em testes, organização geral do código.
+## Dia 005: Sistema de movimentação atualizado, geração procedural de mundo em desenvolvimento e sistema de hitbox finalizado.
 
-![Day_003_Gif](./ProgressImages/Day003.gif)
+![Day_006_Gif](./ProgressImages/Day005.gif)
 
 ## Lista:
 
@@ -24,23 +24,27 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ✅ Ler informações dos tiles de um TXT;
 
-⏳ Geração procedural de mundo;
+✅ Geração procedural de mundo;
 
 ⏳ Salvar mundo em um arquivo;
 
 ⏳ Carregar mundo de um arquivo;
 
-⏳ Atualização do input;
+✅ Atualização do input;
 
 ⏳ Ajuste/limitação da câmera nas bordas do mundo;
+
+⏳ Gravidade;
 
 ⏳ Sprites e mais tiles;
 
 ⏳ User Interface;
 
+⏳ Quebrar, colocar e coletar blocos;
+
 ## Próximo passo:
 
-Vou ler as informações dos tiles de um arquivo txt e alocar pelo menos 4 tiles na memória.
+Finalizar geração procedural do mundo e adicionar gravidade.
 
 ## Referência:
 

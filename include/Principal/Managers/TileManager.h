@@ -10,10 +10,10 @@
 typedef enum TileType : uint8_t
 {
 	air = 0,
-	dirt = 1,
-	grass = 2,
-	stone = 3,
-	sand = 4
+	dirt,
+	grass,
+	stone,
+	sand
 } TileID;
 
 // EXP (Nicky): Struct que representa os tiles individuais

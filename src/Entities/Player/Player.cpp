@@ -1,6 +1,6 @@
 #include "Entities/Player/Player.h"
 #include "Config.h"
-#include "Entities/Direction.h"
+#include "Principal/Managers/InputManager.h"
 #include "Principal/Managers/PhysicsManager.h"
 #include "Principal/Hitbox.h"
 #include "raylib.h"
@@ -15,7 +15,10 @@ Player *player{};
 // INFO (Nicky): Allocate the memory and save the player pointer
 void createPlayer()
 {
+	// Allocate Player in memory
 	player = (Player*) malloc(sizeof(Player));
+
+	// Add the values
 	player->sizeX = NM_PLAYER_SIZE_X * NM_SIZE_SCALE;
 	player->sizeY = NM_PLAYER_SIZE_Y * NM_SIZE_SCALE;
 	player->screenPosX = (NM_WINDOW_WIDTH / 2) - (player->sizeX / 2);
@@ -24,10 +27,9 @@ void createPlayer()
 	player->worldPosY = 0;
 	player->worldLastPosX = player->worldPosX;
 	player->worldLastPosY = player->worldPosY;
-	player->isColliding = false;
+	player->isColliding = 1;
 	player->speed = 10;
 	player->playerColor = BLACK;
-	player->direction = RIGHT;
 	player->hitb = { player->worldPosX, player->worldPosY,
 					 player->worldPosX + player->sizeX,
 					 player->worldPosY + player->sizeY };
@@ -38,6 +40,9 @@ void deletePlayer()
 {
 	free(player);
 	player = nullptr;
+
+	// DEBUG
+	// std::cout << "Player Deletado!" << std::endl;
 }
 
 // INFO (Nicky): Draw the Player on the screen
@@ -50,31 +55,73 @@ void drawPlayer()
 				  player->playerColor);
 }
 
-void movePlayer()
+// INFO (Nicky): Handle the player inputs
+void upPlayer(PlayerInput *input)
 {
-	// TODO (Nicky): Atualizar metodo para utilizar
-	// um map e os códigos da tecla com ponteiros
-	// de métodos
-	if (IsKeyDown(KEY_RIGHT))
+	movePlayerX(input->movement.x);
+	movePlayerY(input->movement.y);
+
+	if (input->turnOffCollision.flags & BUTTON_PRESSED)
 	{
-		player->direction = Direction::RIGHT;
-		player->worldPosX += player->speed;
+		player->isColliding *= -1;
 	}
-	if (IsKeyDown(KEY_LEFT))
-	{
-		player->direction = Direction::LEFT;
-		player->worldPosX -= player->speed;
-	}
-	if (IsKeyDown(KEY_UP))
-	{
-		player->direction = Direction::UP;
-		player->worldPosY -= player->speed;
-	}
-	if (IsKeyDown(KEY_DOWN))
-	{
-		player->direction = Direction::DOWN;
-		player->worldPosY += player->speed;
-	}
+}
+
+void movePlayerX(float x)
+{
+	// Move Player
+	player->worldPosX += x * player->speed;
+	float dx = x * player->speed;
 
 	updateCollision();
+
+	if (player->isColliding > 0)
+	{
+		// Check Collision
+		int32_t wantedPositionX{ 0 };
+		for (Hitbox& tileHb : worldTilesHitbox)
+		{
+			if (checkCollision(&(player->hitb), &tileHb))
+			{
+				if (dx > 0)		// Moving Right	
+				{
+					player->worldPosX = (tileHb.X - player->sizeX);
+				}
+				else if (dx < 0) // Moving Left
+				{
+					player->worldPosX = tileHb.supD;
+				}
+				updateCollision();
+			}
+		}
+	}
+}
+
+void movePlayerY(float y)
+{
+	// Move Player
+	player->worldPosY += y * player->speed;
+	float dy = y * player->speed;
+
+	updateCollision();
+	
+	if (player->isColliding > 0)
+	{
+		// Check Collision
+		for (Hitbox& tileHb : worldTilesHitbox)
+		{
+			if (checkCollision(&(player->hitb), &tileHb))
+			{
+				if (dy > 0)		// Moving Down
+				{
+					player->worldPosY = (tileHb.Y - player->sizeY);
+				}
+				else if (dy < 0)	// Moving Up
+				{
+					player->worldPosY = tileHb.infE;
+				}
+				updateCollision();
+			}
+		}
+	}
 }

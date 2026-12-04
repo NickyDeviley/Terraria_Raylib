@@ -21,8 +21,9 @@ void createTile(TileID ID,
 	Color cor {NULL};
 	switch (ID)
 	{
+		case air: {cor = BLUE;} break;
 		case dirt: {cor = BROWN;} break;
-		case grass: {cor = GREEN;} break;
+		case grass: {cor = DARKGREEN;} break;
 		case stone: {cor = GRAY;} break;
 		case sand: {cor = YELLOW;} break;
 	}
@@ -99,4 +100,7 @@ int8_t tileInput(void)
 void deleteTiles()
 {
 	instanciateTiles.clear();
+
+	// DEBUG
+	//std::cout << "Tiles Deletados!" << std::endl;
 }

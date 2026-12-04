@@ -6,6 +6,7 @@
 
 // Managers
 #include "Principal/Managers/PhysicsManager.h"
+#include "Principal/Managers/InputManager.h"
 #include "Principal/Managers/EntityManager.h"
 #include "Principal/Managers/WorldManager.h"
 #include "Principal/Managers/TileManager.h"
@@ -28,6 +29,9 @@ internalMethod void exitGame(void);
 
 // Temporary
 wSize sizeOfTheWorld{SMALL};
+
+// Variable to handle the player Input
+PlayerInput playerI{};
 
 // EXP (Nicky): Método principal que controla o loop do jogo,
 // taxa de quadros e taxa de atualização
@@ -113,8 +117,8 @@ void draw()
 	// Draw the Player
 	drawPlayer();
 	
-	// DEBUG DRAW
-	//drawDebug(player);
+	// DEBUG
+	drawDebug();
 
 	EndDrawing();
 }
@@ -122,52 +126,30 @@ void draw()
 internalMethod
 void update()
 {
-// WORLD LOGIC/PHYSICS
+// PLAYER LOGIC/PHYSICS
 
 	// Get the center point of player hitbox
-	int32_t playerCenterX {(int32_t) player->worldPosX + (player->sizeX / 2)};
-	int32_t playerCenterY {(int32_t) player->worldPosY + (player->sizeY / 2)};
+	int32_t playerCenterX{ (int32_t)player->worldPosX + (player->sizeX / 2) };
+	int32_t playerCenterY{ (int32_t)player->worldPosY + (player->sizeY / 2) };
 
 	// Identify the index X and Y of the tile
-	int32_t playerIndexPositionX {playerCenterX / tileSize};
-	int32_t playerIndexPositionY {playerCenterY / tileSize};
+	int32_t playerIndexPositionX{ playerCenterX / tileSize };
+	int32_t playerIndexPositionY{ playerCenterY / tileSize };
 
 	// Identify the tiles Next to the Player
 	// and calculate the HitBox
-	calcHitboxNextToThePlayer(playerIndexPositionX, 
-							  playerIndexPositionY);
-	
-// WORLD LOGIC/PHYSICS
+	calcHitboxNextToThePlayer(playerIndexPositionX,
+							  playerIndexPositionY,
+							  SMALL_WIDTH,			// Temporary
+							  SMALL_HEIGHT);		// Temporary
+
+	// Get the Player Input
+	readPlayerInput(&playerI);
+
+	// Update Player based on input
+	upPlayer(&playerI);
 
 // PLAYER LOGIC/PHYSICS
-	// Move
-	movePlayer();
-
-	// Check Collision
-	for (Hitbox &tileHb : worldTilesHitbox)
-	{
-		player->isColliding = CheckCollision(&(player->hitb), &tileHb);
-		if (player->isColliding)
-		{
-			break;
-		}
-	}
-
-	// if Collision is true (Teleport Player and hitbox)
-	if (player->isColliding == true)
-	{
-		player->worldPosX = player->worldLastPosX;
-		player->worldPosY = player->worldLastPosY;
-
-		updateCollision();
-	}
-
-	// update lastPosX and lastPosY, reset collision
-	player->worldLastPosX = player->worldPosX;
-	player->worldLastPosY = player->worldPosY;
-	player->isColliding = false;
-// PLAYER LOGIC/PHYSICS
-
 }
 
 internalMethod 
@@ -177,11 +159,6 @@ void drawDebug()
 	DrawText(TextFormat("PosX: %.2f \nPosY: %.2f",
 						player->worldPosX, player->worldPosY),
 						50, 50, 10, DARKGRAY);
-
-	// Player Center Point
-	DrawRectangle(player->screenPosX + (player->sizeX / 2) - 5,
-				  player->screenPosY + (player->sizeY / 2) - 5,
-				  10, 10, PINK);
 }
 
 internalMethod
@@ -190,7 +167,6 @@ void initGame(void)
 	tileInput();
 	createPlayer();
 	generateWorld(sizeOfTheWorld);
-
 }
 
 internalMethod
