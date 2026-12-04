@@ -6,7 +6,7 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ## Dia 006: Sprites de tiles adicionados.
 
-![Day_006_mp4](./ProgressImages/Dia006.mp4)
+![Day_006_gif](./ProgressImages/Day006.gif)
 
 ## Lista:
 
