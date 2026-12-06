@@ -26,6 +26,8 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ✅ Geração procedural de mundo;
 
+⏳ Aprimorar Geração procedural;
+
 ⏳ Salvar mundo em um arquivo;
 
 ✅ Carregar mundo de um arquivo;
@@ -44,7 +46,7 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ## Próximo passo:
 
-Finalizar geração procedural do mundo e adicionar gravidade.
+Aprimorar o algoritmo de geração do mundo. Planejo tornar a superfície mais suave além de adicionar pequenos biomas para alterar o terreno. Planejo 3 tipos de mini biomas, pequena montanha, vale e planície. Cada um com movimentações diferentes que o terreno precisa fazer para gerar esses biomas.
 
 ## Referência:
 
