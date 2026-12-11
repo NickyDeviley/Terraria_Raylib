@@ -6,7 +6,7 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ## Dia 007: Geração Procedural da superfície finalizada.
 
-![Day_007_gif](./ProgressImages/Dia007.gif)
+![Day_007_gif](./ProgressImages/Day007.gif)
 
 ## Lista:
 
