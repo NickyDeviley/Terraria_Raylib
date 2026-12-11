@@ -7,15 +7,16 @@
 #include "raylib.h"
 #include <iostream>
 #include <stdint.h>
+#include <vector>
 
 // INFO (Nicky): Struct to represent the tiles in
 // the world map
 typedef struct MapTile
 {
 	TileID tileID = air;
-	//uint8_t wasllID;
-	uint16_t frameX;
-	uint16_t frameY;
+	//uint8_t wallID;
+	int16_t frameX = tileSize * (-1);
+	int16_t frameY = tileSize * (-1);
 
 } InfoTile;
 
@@ -25,6 +26,14 @@ typedef enum worldSize
 	MEDIUM,
 	LARGE
 } wSize;
+
+typedef enum miniBiomes
+{
+	none = 0,
+	plains,
+	littleMountain,
+	valley
+} terrain;
 
 // Worlds Different Sizes
 #define SMALL_WIDTH 4200
@@ -40,12 +49,15 @@ const int32_t mediumWorldSize{ MEDIUM_WIDTH * MEDIUM_HEIGHT };	// 11.520.000
 const int32_t largeWorldSize{ LARGER_WIDTH * LARGER_HEIGHT };	// 20.160.000
 
 // Methods
-void generateWorld(wSize);
+void generateWorld(wSize, int64_t);
 int8_t openSavedWorld(int32_t *);
-void drawWorld(void);
+void drawWorld(int16_t, int16_t);
 void closeWorld(void);
 
 // World Pointer
 extern InfoTile *world;
+extern wSize sizeOfTheWorld;
+extern std::vector<int> worldSurfaceHeight;
+extern std::vector<int> terrainThickness;
 
 #endif

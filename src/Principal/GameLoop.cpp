@@ -21,17 +21,16 @@
 
 // Protótipos das funções
 internalMethod void createWindow(void);
-internalMethod void draw(void);
-internalMethod void update(void);
-internalMethod void drawDebug(void);
-internalMethod void initGame(void);
+internalMethod void draw(int16_t);
+internalMethod void update(int16_t, int16_t);
+internalMethod void drawDebug(int16_t);
+internalMethod void initGame(int16_t, int16_t, int64_t);
 internalMethod void exitGame(void);
 
-// Temporary
-wSize sizeOfTheWorld{SMALL};
-
-// Variable to handle the player Input
-PlayerInput playerI{};
+// Variables
+float deltaFPS { 1.0 / NM_FPS };
+float deltaUPS { 1.0 / NM_UPS };
+int64_t seed { 123456789 };
 
 // EXP (Nicky): Método principal que controla o loop do jogo,
 // taxa de quadros e taxa de atualização
@@ -51,7 +50,7 @@ void gameLoop(void)
 	uint8_t UPSCounter{ 0 };
 
 	// Iniciate the Game
-	initGame();
+	initGame(SMALL_WIDTH, SMALL_HEIGHT, seed);
 	
 	// NOTE (Nicky): GameLoop
 	while (!WindowShouldClose())
@@ -63,7 +62,7 @@ void gameLoop(void)
 		// NOTE (Nicky): If to update the Game Logic
 		if (timePassedU >= DELTA_UPS)
 		{
-			update();
+			update(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
 
 			lastUpdate = actualTime;
 			++UPSCounter;
@@ -72,7 +71,7 @@ void gameLoop(void)
 		// NOTE (Nicky): If to update the frame
 		if (timePassedF >= DELTA_FPS)
 		{
-			draw();
+			draw(SMALL_WIDTH);
 
 			lastFrame = actualTime;
 			++FPSCounter;
@@ -104,13 +103,13 @@ void createWindow()
 // NOTE (Nicky): Method to draw all the graphics
 // and assets from the game
 internalMethod
-void draw()
+void draw(int16_t worldWidth)
 {
 	BeginDrawing();
 	ClearBackground(RAYWHITE);
 
 	// Draw the world
-	drawWorld();
+	drawWorld(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
 
 	// Draw the entities
 
@@ -118,15 +117,21 @@ void draw()
 	drawPlayer();
 	
 	// DEBUG
-	drawDebug();
+	drawDebug(worldWidth);
 
 	EndDrawing();
 }
 
 internalMethod
-void update()
+void update(int16_t worldWidth, int16_t worldHeight)
 {
 // PLAYER LOGIC/PHYSICS
+
+	// Get the Player Input
+	readPlayerInput(&playerI);
+
+	// Update Player based on input
+	upPlayer(&playerI, deltaFPS);
 
 	// Get the center point of player hitbox
 	int32_t playerCenterX{ (int32_t)player->worldPosX + (player->sizeX / 2) };
@@ -140,33 +145,57 @@ void update()
 	// and calculate the HitBox
 	calcHitboxNextToThePlayer(playerIndexPositionX,
 							  playerIndexPositionY,
-							  SMALL_WIDTH,			// Temporary
-							  SMALL_HEIGHT);		// Temporary
-
-	// Get the Player Input
-	readPlayerInput(&playerI);
-
-	// Update Player based on input
-	upPlayer(&playerI);
+							  worldWidth,			
+							  worldHeight);		
 
 // PLAYER LOGIC/PHYSICS
 }
 
 internalMethod 
-void drawDebug()
+void drawDebug(int16_t worldWidth)
 {
 	// Player Position
 	DrawText(TextFormat("PosX: %.2f \nPosY: %.2f",
-						player->worldPosX, player->worldPosY),
+						player->worldPosX / tileSize, 
+						player->worldPosY / tileSize),
 						50, 50, 10, DARKGRAY);
+
+	int playerPosition{(int)(player->worldPosX / tileSize)};
+	int Yposition {0};
+	int Xposition {0};
+	int outOfWindow {0};
+	int lastOfWindow {0};
+	for(int i = 0; i < worldWidth; ++i)
+	{
+		Yposition = worldSurfaceHeight[i];
+		for (int j = lastOfWindow; j < outOfWindow; ++j)
+		{
+			Yposition += 50;
+		}
+		if (Xposition >= NM_WINDOW_WIDTH)
+		{
+			Xposition = 0;
+			++outOfWindow;
+		}
+
+		if (playerPosition == i)
+		{
+			DrawRectangle(Xposition, Yposition, 10, 10, RED);
+		}
+		else
+		{
+			DrawRectangle(Xposition, Yposition, 1, 1, PINK);
+		}
+		++Xposition;
+	}
 }
 
 internalMethod
-void initGame(void)
+void initGame(int16_t worldWidth, int16_t worldHeight, int64_t seed)
 {
 	tileInput();
-	createPlayer();
-	generateWorld(sizeOfTheWorld);
+	createPlayer(worldWidth, worldHeight);
+	generateWorld(sizeOfTheWorld, seed);
 	getTileSheet();
 }
 

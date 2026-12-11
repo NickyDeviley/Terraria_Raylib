@@ -9,6 +9,9 @@
 #include <stdint.h>
 #include <vector>
 
+// Variables
+extern std::vector<Hitbox> worldTilesHitbox;
+
 // EXP (Nicky): Method to create the hitbox of the tiles
 // using the index X and Y
 inline TileHitbox calcWorldHitBox(int32_t X, int32_t Y)
@@ -31,7 +34,5 @@ inline bool checkCollision(Hitbox* hitbox1, Hitbox* hitbox2)
 
 void calcHitboxNextToThePlayer(int32_t, int32_t, int32_t, int32_t);
 
-// O array de Hitbox
-extern std::vector<Hitbox> worldTilesHitbox;
 
 #endif

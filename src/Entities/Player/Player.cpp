@@ -13,22 +13,20 @@
 Player *player{};
 
 // INFO (Nicky): Allocate the memory and save the player pointer
-void createPlayer()
+void createPlayer(int16_t worldWidth, int16_t worldHeight)
 {
 	// Allocate Player in memory
-	player = (Player*) malloc(sizeof(Player));
+	player = (Player*) std::malloc(sizeof(Player));
 
 	// Add the values
 	player->sizeX = NM_PLAYER_SIZE_X * NM_SIZE_SCALE;
 	player->sizeY = NM_PLAYER_SIZE_Y * NM_SIZE_SCALE;
 	player->screenPosX = (NM_WINDOW_WIDTH / 2) - (player->sizeX / 2);
 	player->screenPosY = (NM_WINDOW_HEIGHT / 2) - (player->sizeY / 2);
-	player->worldPosX = 0;
-	player->worldPosY = 0;
-	player->worldLastPosX = player->worldPosX;
-	player->worldLastPosY = player->worldPosY;
+	player->worldPosX = (worldWidth * tileSize) / 2;
+	player->worldPosY = 14400.0;
 	player->isColliding = 1;
-	player->speed = 10;
+	player->speed = 1000.0;
 	player->playerColor = BLACK;
 	player->hitb = { player->worldPosX, player->worldPosY,
 					 player->worldPosX + player->sizeX,
@@ -56,10 +54,10 @@ void drawPlayer()
 }
 
 // INFO (Nicky): Handle the player inputs
-void upPlayer(PlayerInput *input)
+void upPlayer(PlayerInput *input, float deltaTime)
 {
-	movePlayerX(input->movement.x);
-	movePlayerY(input->movement.y);
+	movePlayerX(input->movement.x, deltaTime);
+	movePlayerY(input->movement.y, deltaTime);
 
 	if (input->turnOffCollision.flags & BUTTON_PRESSED)
 	{
@@ -67,14 +65,16 @@ void upPlayer(PlayerInput *input)
 	}
 }
 
-void movePlayerX(float x)
+void movePlayerX(float x, float deltaTime)
 {
 	// Move Player
-	player->worldPosX += x * player->speed;
-	float dx = x * player->speed;
+	player->worldPosX += x * player->speed * deltaTime;
+	float dx = x * player->speed * deltaTime;
 
+	// Update the hitbox position
 	updateCollision();
 
+	//
 	if (player->isColliding > 0)
 	{
 		// Check Collision
@@ -97,11 +97,11 @@ void movePlayerX(float x)
 	}
 }
 
-void movePlayerY(float y)
+void movePlayerY(float y, float deltaTime)
 {
 	// Move Player
-	player->worldPosY += y * player->speed;
-	float dy = y * player->speed;
+	player->worldPosY += y * player->speed * deltaTime;
+	float dy = y * player->speed * deltaTime;
 
 	updateCollision();
 	

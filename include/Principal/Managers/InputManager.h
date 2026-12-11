@@ -32,4 +32,7 @@ struct PlayerInput
 void updateButton(ButtonState *, bool);
 void readPlayerInput(PlayerInput *);
 
+extern PlayerInput playerI;
+
+
 #endif

@@ -18,10 +18,8 @@ typedef struct GamePlayer
 	uint16_t screenPosY;
 	float worldPosX;
 	float worldPosY;
-	float worldLastPosX;
-	float worldLastPosY;
 	int8_t isColliding;
-	int8_t speed;
+	float speed;
 	Color playerColor;				// Temporary
 	PlayerHitbox hitb;
 } Player;
@@ -30,12 +28,11 @@ typedef struct GamePlayer
 extern Player* player;
 
 // Methods from Player
-void createPlayer(void);
+void createPlayer(int16_t, int16_t);
 void deletePlayer(void);
-
-void upPlayer(PlayerInput *);
-void movePlayerX(float x);
-void movePlayerY(float y);
+void upPlayer(PlayerInput *, float);
+void movePlayerX(float, float);
+void movePlayerY(float, float);
 
 void drawPlayer(void);
 

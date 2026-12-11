@@ -37,14 +37,4 @@ using duration = std::chrono::high_resolution_clock::duration;
 constexpr nanoSec DELTA_FPS {NM_ONE_NANOSECOND / NM_FPS};
 constexpr nanoSec DELTA_UPS {NM_ONE_NANOSECOND / NM_UPS};
 
-// TEMP
-#define test01_X 10
-#define test01_Y 10
-constexpr int8_t testWorldSize01 {test01_X * test01_Y};
-
-#define test02_X 100
-#define test02_Y 10
-constexpr int16_t testWorldSize02 {test02_X * test02_Y};
-// TEMP
-
 #endif

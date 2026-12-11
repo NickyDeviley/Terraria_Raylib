@@ -2,33 +2,32 @@
 #include "Config.h"
 #include "Entities/Player/Player.h"
 #include "Principal/Managers/TileManager.h"
+#include "World/WorldGen.h"
 #include "raylib.h"
 #include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <vector>
 #include <random>
 
-// world Pointer
-InfoTile *world {};
+InfoTile *world {};						// World Pointer
+wSize sizeOfTheWorld{ SMALL };			// Handle the World Size Selected by the Player
+std::vector<int> worldSurfaceHeight;
+std::vector<int> terrainThickness;
 
 // Methods to generate the world
 internalMethod int8_t allocateWorld(int32_t);
 
-// Methods used to create the terrain
-internalMethod void terrainWorm(int16_t, int16_t);
-internalMethod void longCaveWorm(void);
-internalMethod void shortCaveWorm(void);
-internalMethod void cheeseCaveWorm(void);
-
 // INFO (Nicky): Method to create the world when
 // the player creates a new one
-void generateWorld(wSize worldProportions)
+void generateWorld(wSize worldProportions, int64_t seed)
 {
-	// Create the pointer to receive the
-	// world address in heap memory
+	// Create the var to verify if the allocation was
+	// made correctly
 	int8_t isWorldInstanciate {0};
 
+	// Allocate world based on the size
 	switch (worldProportions)
 	{
 		case SMALL: {
@@ -42,24 +41,22 @@ void generateWorld(wSize worldProportions)
 		} break;
 	};
 
-	// Verify if the world is allocated on memory
-	// and return a error if it's not
+	// Verify if the world was allocated on memory
+	// and return a error if wasn't
 	if (isWorldInstanciate != 0)
 	{
 		std::cout << "ERRO AO GERAR O MUNDO!" << std::endl;
 	}
 
-	// Continue the world generation
-
 	// Generate the Surface
-	terrainWorm(SMALL_WIDTH, SMALL_HEIGHT);
+	terrainWorm(SMALL_WIDTH, SMALL_HEIGHT, seed);
 
 }
 
 // INFO (Nicky): Method to draw the world of the game
-void drawWorld()
+void drawWorld(int16_t worldWidth, int16_t worldHeight)
 {
-	// Calculate the câmera position on the world
+	// Calculate the camera position on the world
 	const int32_t camX = (player->worldPosX - player->screenPosX);
 	const int32_t camY = (player->worldPosY - player->screenPosY);
 
@@ -74,8 +71,8 @@ void drawWorld()
 	// NOTE (Nicky): Change the size and make this automatic
 	if (startCol < 0) {startCol = 0;}
 	if (startRow < 0) {startRow = 0;}
-	if (endCol >= SMALL_WIDTH) {endCol = SMALL_WIDTH - 1;}
-	if (endRow >= SMALL_HEIGHT) {endRow = SMALL_HEIGHT - 1;}
+	if (endCol >= worldWidth) {endCol = worldWidth - 1;}
+	if (endRow >= worldHeight) {endRow = worldHeight - 1;}
 
 	int32_t index {0};
 	for (int i = startRow; i <= endRow; ++i)
@@ -92,7 +89,7 @@ void drawWorld()
 
 			if (tileScreenX > (tileSize * (-1)) &&
 				tileScreenX < NM_WINDOW_WIDTH &&
-				tileScreenY >(tileSize * (-1)) &&
+				tileScreenY > (tileSize * (-1)) &&
 				tileScreenY < NM_WINDOW_HEIGHT)
 			{
 				// NOTE (Nicky): Substituir condicional
@@ -103,13 +100,13 @@ void drawWorld()
 				for (int qtdTile = 0; qtdTile < instanciateTiles.size(); ++qtdTile)
 				{
 					if (world[index].tileID == instanciateTiles[qtdTile].ID &&
-						world[index].tileID != TileType::air)
+						world[index].tileID != TileID::air)
 					{
-						Rectangle source {(float)world[index].frameX, 
+						Rectangle source {(float)world[index].frameX,
 										  (float)world[index].frameY,
 										  (float)tileSize, (float)tileSize};
 
-						DrawTextureRec(tileSheet, 
+						DrawTextureRec(tileSheet,
 									   source,
 									  {(float)tileScreenX,
 									   (float)tileScreenY},
@@ -126,7 +123,11 @@ void drawWorld()
 internalMethod 
 int8_t allocateWorld(int32_t worldFullSize)
 {
-	world = (InfoTile *) calloc((size_t)worldFullSize, sizeof(InfoTile));
+	// Using Calloc
+	//world = (InfoTile *) std::calloc((size_t)worldFullSize, sizeof(InfoTile));
+	
+	// Using Malloc
+	world = (InfoTile *) std::malloc(worldFullSize * sizeof(InfoTile));
 	if (world == NULL)
 	{
 		std::cout << "ERRO AO ALOCAR O MUNDO NA HEAP!" << std::endl;
@@ -164,104 +165,6 @@ int8_t openSavedWorld(int32_t* world)
 
 	return(0);	// SUCCESS
 }
-
-// INFO (Nicky): Method to generate the surface of the world
-internalMethod 
-void terrainWorm(int16_t worldWidth, int16_t worldHeight)
-{
-	// Prepare the surface limits
-	int16_t surfaceSuperiorLimit {(worldHeight / 2) - 150};	// 450
-	int16_t surfaceInferiorLimit {(worldHeight / 2) - 100};	// 500
-
-	// Get random number between the limits to
-	// generate the surface irregular
-	std::mt19937 generator(std::random_device{}());
-	std::uniform_int_distribution<int> firstTileRandomPosition(surfaceSuperiorLimit,
-															  (surfaceInferiorLimit - 30));
-	std::uniform_int_distribution<int> lastTileRandomPosition(surfaceInferiorLimit,
-															  surfaceInferiorLimit + 30);
-	std::uniform_int_distribution<int> littleCurves(0, 1);
-	std::uniform_int_distribution<int> roughCurves(-1, 3);
-	std::uniform_int_distribution<int> upOrDown(0, 100);
-
-	// Move the worm from left side of the map
-	// to the right side of the map and put
-	// dirt tiles
-	int32_t index {0};
-	int firstTilePosition { firstTileRandomPosition(generator) };
-	int lastTilePosition { lastTileRandomPosition(generator)};
-	int upOrDownAux {0};
-	int littleCurvesAux {0};
-	int roughCurvesAux {0};
-	int randomSprite {0};
-
-	for (int32_t i = 0; i < worldWidth; ++i)
-	{
-		for (int32_t j = firstTilePosition;
-			 j < lastTilePosition;
-			 ++j)
-		{
-			// Transform a 2D position in a 1D index
-			index = i + j * worldWidth;
-			randomSprite = littleCurves(generator);
-
-			if (j == firstTilePosition)
-			{
-				world[index].tileID = TileType::grass;
-				world[index].frameX = 64;
-				world[index].frameY = (randomSprite != 0) ? 32 : 0 ;
-			}
-			else
-			{
-				// Filled the world with dirt tiles
-				world[index].tileID = TileType::dirt;
-				world[index].frameX = 0;
-				world[index].frameY = (randomSprite != 0) ? 32 : 0;
-			}
-		}
-
-		// Defining the surface
-		upOrDownAux = upOrDown(generator);
-		littleCurvesAux = littleCurves(generator);
-		if (upOrDownAux < 25 && firstTilePosition < (surfaceInferiorLimit - 3))
-		{
-			firstTilePosition += littleCurvesAux; // Desce a posição do tile
-		}
-		else if (upOrDownAux > 75 && firstTilePosition > surfaceSuperiorLimit)
-		{
-			firstTilePosition -= littleCurvesAux; // Sobe a posição do tile
-		}
-
-
-		upOrDownAux = upOrDown(generator);
-		roughCurvesAux = roughCurves(generator);
-		if (upOrDownAux < 30 && lastTilePosition < (surfaceInferiorLimit + 30))
-		{
-			lastTilePosition += roughCurvesAux;	// Desce a posição do tile
-		}
-		else if (upOrDownAux > 70 && lastTilePosition > (surfaceInferiorLimit + 3))
-		{
-			lastTilePosition -= roughCurvesAux;	// Sobe a posição do tile
-		}
-	}
-
-	// Filled the rest to below with stones
-}
-
-// INFO (Nicky): Method to generate the caves
-internalMethod 
-void longCaveWorm()
-{}
-
-// INFO (Nicky): Method to generate short Caves
-internalMethod 
-void shortCaveWorm()
-{}
-
-// INFO (Nicky): Method to generate some rounded caves
-internalMethod 
-void cheeseCaveWorm()
-{}
 
 // INFO (Nicky): Method to saved the world and 
 // deallocate the memory

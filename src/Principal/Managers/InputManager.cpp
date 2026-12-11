@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+// Handle the Player Input
+PlayerInput playerI;
+
 // Vou implementar um sistema de inputs semelhante ao que
 // é utilizado no jogo Half-Life, utilizando operaçÕes
 // bitwise e struct. Com comentários descritivos para
