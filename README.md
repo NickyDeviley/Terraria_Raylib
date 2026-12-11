@@ -4,9 +4,9 @@
 
 Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utilizando C++ e a biblioteca Raylib, incorporando recursos autorais (como assets, músicas e efeitos sonoros). O objetivo central é estudar desenvolvimento de jogos desde fundamentos até técnicas mais avançadas.
 
-## Dia 006: Sprites de tiles adicionados.
+## Dia 007: Geração Procedural da superfície finalizada.
 
-![Day_006_mp4](./ProgressImages/Dia006.mp4)
+![Day_007_gif](./ProgressImages/Dia007.gif)
 
 ## Lista:
 
@@ -24,33 +24,67 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ✅ Ler informações dos tiles de um TXT;
 
-✅ Geração procedural de mundo;
+✅ Geração procedural da superfície;
 
-⏳ Salvar mundo em um arquivo;
+✅ Sprites de blocos;
 
 ✅ Carregar mundo de um arquivo;
 
 ✅ Atualização do input;
 
+⏳ Geração procedural do subterrâneo;
+
+⏳ Geração procedural das cavernas;
+
 ⏳ Ajuste/limitação da câmera nas bordas do mundo;
+
+⏳ Salvar mundo em um arquivo;
 
 ⏳ Gravidade;
 
-✅ Sprites e mais tiles;
+⏳ Adicionar mais variedade de tiles;
 
 ⏳ User Interface;
 
-⏳ Quebrar, colocar e coletar blocos;
+⏳ Quebrar, coletar e colocar blocos;
+
+⏳ Sistema de Crafting;
+
+⏳ Blocos de grama se espalham;
+
+⏳ Ferramentas e armas;
+
+⏳ Geração procedural do inferno;
+
+⏳ NPCs, Monstros, chefes;
 
 ## Próximo passo:
 
-Finalizar geração procedural do mundo e adicionar gravidade.
+Geração procedural do subterrâneo e cavernas;
 
 ## Referência:
 
 Utilizei um molde de projeto onde o Raylib já estava vinculado ao Cmake para ser buildado junto ao jogo. Este modelo foi distribuído de forma gratuita pelo dono do canal LowLevelGameDev: https://www.youtube.com/@lowlevelgamedev9330/featured).
 
 Caso tenha interesse em utilizar este ou outros modelos, sinta-se a vontade para acessar o seguinte video: https://www.youtube.com/watch?v=FrVABOhRyQg&t.
+
+## Conceitos e Tecnologias aplicados:
+
+Linguagem C/C++;
+
+Biblioteca Raylib;
+
+Pixel Art;
+
+Manipulação de memória (Malloc, Free);
+
+Cálculos para jogos 2D (índice 2D -> 1D, Câmera, hitbox AABB);
+
+Geração procedural de mundos 2D;
+
+Leitura de Arquivos (FOPEN, FREAD);
+
+Entradas do usuário;
 
 ## Pré-requisitos:
 
@@ -77,14 +111,15 @@ Caso tenha interesse em utilizar este ou outros modelos, sinta-se a vontade para
 
 ### Comandos
 
-  - Movimento do jogador: SETAS (Cima, Baixo, Direita, Esquerda)
+  - Movimento do jogador: W (Cima), A (Esquerda), S (Direta), D (Baixo), P (Desliga/Liga Hitbox);
 
 ## Tecnologias:
 
     C++;
     Raylib;
     CMake;
-    Visual Studio.
+    Visual Studio;
+    Aseprite.
 
 Licença:
 MIT License
