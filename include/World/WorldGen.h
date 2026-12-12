@@ -26,7 +26,7 @@ struct TerrainBehavior
 	int8_t directionChangeChance;	// chance to change the
 									// direction Up or Down
 
-	int16_t biomeWidth;
+	int16_t biomeWidth;		// Horizontal Size of the biome
 	int16_t minHeight;		// Lower limit to dirt blocks surface
 	int16_t midHeight;		// Medium limit to dirt blocks surface
 	int16_t maxHeight;		// Higher limit to dirt blocks surface

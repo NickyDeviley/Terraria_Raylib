@@ -54,18 +54,19 @@ void generateWorld(wSize worldProportions, int64_t seed)
 }
 
 // INFO (Nicky): Method to draw the world of the game
-void drawWorld(int16_t worldWidth, int16_t worldHeight)
+void drawWorld(int16_t worldWidth, int16_t worldHeight,
+			   int32_t screenWidth, int32_t screenHeight)
 {
 	// Calculate the camera position on the world
-	const int32_t camX = (player->worldPosX - player->screenPosX);
-	const int32_t camY = (player->worldPosY - player->screenPosY);
+	int32_t camX = (player->worldPosX - player->screenPosX);
+	int32_t camY = (player->worldPosY - player->screenPosY);
 
 	// col = coluna
 	// row = linha
 	int32_t startCol { (camX / tileSize) - 1 };
-	int32_t endCol { ((camX + NM_WINDOW_WIDTH) / tileSize) + 1 };
+	int32_t endCol { ((camX + screenWidth) / tileSize) + 1 };
 	int32_t startRow { (camY / tileSize) - 1 };
-	int32_t endRow { ((camY + NM_WINDOW_HEIGHT) / tileSize) + 1 };
+	int32_t endRow { ((camY + screenHeight) / tileSize) + 1 };
 
 	// Limit
 	// NOTE (Nicky): Change the size and make this automatic
@@ -88,15 +89,12 @@ void drawWorld(int16_t worldWidth, int16_t worldHeight)
 			int32_t tileScreenY = tileWorldPosY - camY;
 
 			if (tileScreenX > (tileSize * (-1)) &&
-				tileScreenX < NM_WINDOW_WIDTH &&
+				tileScreenX < screenWidth &&
 				tileScreenY > (tileSize * (-1)) &&
-				tileScreenY < NM_WINDOW_HEIGHT)
+				tileScreenY < screenHeight)
 			{
-				// NOTE (Nicky): Substituir condicional
-				// por um vector/array/map de tiles e
-				// deixar o calculo da index automático
-				// baseado no tamanho do mundo
-				index = (i * SMALL_WIDTH) + j;
+
+				index = worldWidth * i + j;
 				for (int qtdTile = 0; qtdTile < instanciateTiles.size(); ++qtdTile)
 				{
 					if (world[index].tileID == instanciateTiles[qtdTile].ID &&

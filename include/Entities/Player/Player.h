@@ -28,11 +28,12 @@ typedef struct GamePlayer
 extern Player* player;
 
 // Methods from Player
-void createPlayer(int16_t, int16_t);
+void createPlayer(int16_t, int16_t, int32_t, int32_t);
 void deletePlayer(void);
 void upPlayer(PlayerInput *, float);
 void movePlayerX(float, float);
 void movePlayerY(float, float);
+void updatePlayerScreenPosition(int32_t, int32_t);
 
 void drawPlayer(void);
 

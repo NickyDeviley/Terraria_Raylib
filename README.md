@@ -1,12 +1,10 @@
 # Terraria_Raylib
 
-## Descrição:
-
 Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utilizando C++ e a biblioteca Raylib, incorporando recursos autorais (como assets, músicas e efeitos sonoros). O objetivo central é estudar desenvolvimento de jogos desde fundamentos até técnicas mais avançadas.
 
-## Dia 007: Geração Procedural da superfície finalizada.
+## Dia 008: Geração do subterrâneo iniciada, desenho do jogador e tiles na tela adaptável ao tamanho da janela.
 
-![Day_007_gif](./ProgressImages/Dia007.gif)
+![Day_008_gif](./ProgressImages/Day008.gif)
 
 ## Lista:
 
@@ -18,6 +16,8 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ✅ TileGrid (array de tiles que representa o mapa);
 
+✅ Carregar mundo de um arquivo;
+
 ✅ Câmera;
 
 ✅ Hitbox por aproximação;
@@ -28,31 +28,33 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ✅ Sprites de blocos;
 
-✅ Carregar mundo de um arquivo;
+✅ Atualização do input/movimentação (utilizar bits para verificar estados das teclas, jogador se move baseado no UPS);
 
-✅ Atualização do input;
-
-⏳ Geração procedural do subterrâneo;
+✅ Geração procedural do subterrâneo;
 
 ⏳ Geração procedural das cavernas;
 
 ⏳ Ajuste/limitação da câmera nas bordas do mundo;
 
-⏳ Salvar mundo em um arquivo;
-
 ⏳ Gravidade;
 
-⏳ Adicionar mais variedade de tiles;
+⏳ Quebrar e colocar blocos;
 
-⏳ User Interface;
+⏳ User Interface/Inventário;
 
-⏳ Quebrar, coletar e colocar blocos;
+⏳ coletar blocos;
+
+⏳ Minérios;
 
 ⏳ Sistema de Crafting;
 
+⏳ Ferramentas e armas;
+
+⏳ Salvar mundo em um arquivo;
+
 ⏳ Blocos de grama se espalham;
 
-⏳ Ferramentas e armas;
+⏳ Adicionar mais variedade de tiles;
 
 ⏳ Geração procedural do inferno;
 
@@ -60,7 +62,7 @@ Este projeto consiste no desenvolvimento de um jogo inspirado em Terraria utiliz
 
 ## Próximo passo:
 
-Geração procedural do subterrâneo e cavernas;
+Geração procedural das cavernas;
 
 ## Referência:
 
@@ -78,13 +80,17 @@ Pixel Art;
 
 Manipulação de memória (Malloc, Free);
 
-Cálculos para jogos 2D (índice 2D -> 1D, Câmera, hitbox AABB);
+Operações bitwise (bit a bit);
+
+Cálculos para jogos 2D (índice 2D -> índice 1D, Câmera, hitbox AABB);
 
 Geração procedural de mundos 2D;
 
-Leitura de Arquivos (FOPEN, FREAD);
+Leitura de Arquivos (fopen, sscanf, fclose);
 
 Entradas do usuário;
+
+Estruturas de Dados (Arrays, Vector, iterator).
 
 ## Pré-requisitos:
 

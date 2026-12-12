@@ -10,34 +10,40 @@
 #include <random>
 
 // Surface Little Biomes
-internalMethod TerrainBehavior generateNone(TerrainBehavior,
-											RandomNumber&,
-											std::mt19937&);
+internalMethod TerrainBehavior 
+generateNone(TerrainBehavior,
+			 RandomNumber&,
+			 std::mt19937&);
 
-internalMethod TerrainBehavior generatePlain(TerrainBehavior,
-											 RandomNumber&,
-											 std::mt19937&);
+internalMethod TerrainBehavior 
+generatePlain(TerrainBehavior,
+			  RandomNumber&,
+			  std::mt19937&);
 
-internalMethod TerrainBehavior generateLittleMountain(TerrainBehavior,
-													   RandomNumber&,
-													   RandomNumber&,
-													   RandomNumber&,
-													   std::mt19937&,
-													   int8_t);
+internalMethod TerrainBehavior 
+generateLittleMountain(TerrainBehavior,
+					   RandomNumber&,
+					   RandomNumber&,
+					   RandomNumber&,
+					   std::mt19937&,
+					   int8_t);
 
-internalMethod TerrainBehavior generateValley(TerrainBehavior,
-											  RandomNumber&,
-											  RandomNumber&,
-											  RandomNumber&,
-											  std::mt19937&,
-											  int8_t);
+internalMethod TerrainBehavior 
+generateValley(TerrainBehavior,
+			   RandomNumber&,
+			   RandomNumber&,
+			   RandomNumber&,
+			   std::mt19937&,
+			   int8_t);
 
-internalMethod TerrainBehavior generateUnderSurface(TerrainBehavior,
-													RandomNumber&,
-													RandomNumber&,
-													std::mt19937&);
+internalMethod TerrainBehavior 
+generateUnderSurface(TerrainBehavior,
+					 RandomNumber&,
+					 RandomNumber&,
+					 std::mt19937&);
 
-internalMethod TerrainBehavior resetLimits(TerrainBehavior, int16_t);
+internalMethod TerrainBehavior 
+resetLimits(TerrainBehavior, int16_t);
 
 // O algoritmo decide aleatóriamente um
 // número entre um limite mínimo e máximo para
@@ -50,7 +56,9 @@ internalMethod TerrainBehavior resetLimits(TerrainBehavior, int16_t);
 // que cria o novo bioma.
 
 // INFO (Nicky): Method to generate the surface of the world
-void terrainWorm(int16_t worldWidth, int16_t worldHeight, int64_t seed)
+void terrainWorm(int16_t worldWidth, 
+				 int16_t worldHeight, 
+				 int64_t seed)
 {
 	// The variable used to determinate the generation
 	// of the terrain
@@ -85,6 +93,7 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight, int64_t seed)
 
 	// Generate a vector to handle the position of the biomes on the map
 	std::vector<int> biomesPosition;
+	std::vector<int>::iterator biomeIndex;
 	for (int i = 0; i < totalBiomes; ++i)
 	{
 		biomesPosition.push_back(positionOfBiomes(generator));
@@ -106,9 +115,7 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight, int64_t seed)
 		terrainThickness.push_back(lastTilePosition - firstTilePosition);
 
 		// Fills a coloum of the world
-		for (int32_t j = firstTilePosition;
-			j < lastTilePosition;
-			++j)
+		for (int16_t j = firstTilePosition; j < lastTilePosition; ++j)
 		{
 			// Transform a 2D position in a 1D index
 			index = i + j * worldWidth;
@@ -129,21 +136,26 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight, int64_t seed)
 			}			
 		}
 
-		for (int biomeIndex = 0; 
-			 biomeIndex < totalBiomes; 
-			 ++biomeIndex)
+		// Verify if the actual position could receive a biome
+		for (biomeIndex = biomesPosition.begin(); 
+			 biomeIndex != biomesPosition.end();)
 		{
-			if (biomesPosition[biomeIndex] == i && 
+			if (*biomeIndex == i && 
 				behavior.biomeWidth == 0)
 			{
 				// Raffle a new biome and the size
 				behavior.biome = (miniBiome) biomeRaffle(generator);
 				behavior.biomeWidth = biomeSizeRaffle(generator) * 10;
 				biomeMaxWidth = behavior.biomeWidth;
+				biomeIndex = biomesPosition.erase(biomeIndex);
 			}
-			else { continue; }
+			else
+			{ 
+				++biomeIndex;
+			}
 		}
 
+		// Verify if the biome is end
 		if (behavior.biomeWidth == 0)
 		{
 			behavior = resetLimits(behavior, worldHeight);
@@ -161,23 +173,16 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight, int64_t seed)
 				behavior = generatePlain(behavior,
 										 littleCurves,
 										 generator);
-
 			} break;
 			case LITTLE_MOUNTAIN: {	// Generate Surface with Little Mountain Biome
-				behavior = generateLittleMountain(behavior,
-												  littleCurves,
-												  mediumCurves,
-												  roughCurves,
-												  generator,
-												  biomeMaxWidth);
+				behavior = generateLittleMountain(behavior, littleCurves,
+												  mediumCurves, roughCurves,
+												  generator, biomeMaxWidth);
 			} break;
 			case VALLEY: {	// Generate surface with valley biome
-				behavior = generateValley(behavior, 
-										  littleCurves,
-										  mediumCurves,
-										  roughCurves,
-										  generator,
-										  biomeMaxWidth);
+				behavior = generateValley(behavior, littleCurves,
+										  mediumCurves, roughCurves,
+										  generator, biomeMaxWidth);
 			} break;
 			default: {} break;
 		}
@@ -218,6 +223,22 @@ void terrainWorm(int16_t worldWidth, int16_t worldHeight, int64_t seed)
 	}
 
 	// Filled the rest with stones
+	for (uint16_t worldColumn = 0; worldColumn < worldWidth; ++worldColumn)
+	{
+		// Fills a entire column of world
+		for (int16_t worldLine = (worldSurfaceHeight[worldColumn] + terrainThickness[worldColumn]); 
+			 worldLine < worldHeight; ++worldLine)
+		{
+			// Transform a 2D position in a 1D index
+			index = worldColumn + worldLine * worldWidth;
+			randomSprite = littleCurves(generator);
+
+			// Filled the world with stone tiles
+			world[index].tileID = TileType::stone;
+			world[index].frameX = 32;
+			world[index].frameY = (randomSprite != 0) ? 32 : 0;
+		}
+	}
 }
 
 // INFO (Nicky): Method to generate the caves

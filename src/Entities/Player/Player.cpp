@@ -13,7 +13,8 @@
 Player *player{};
 
 // INFO (Nicky): Allocate the memory and save the player pointer
-void createPlayer(int16_t worldWidth, int16_t worldHeight)
+void createPlayer(int16_t worldWidth, int16_t worldHeight,
+				  int32_t screenWidth, int32_t screenHeight)
 {
 	// Allocate Player in memory
 	player = (Player*) std::malloc(sizeof(Player));
@@ -21,8 +22,8 @@ void createPlayer(int16_t worldWidth, int16_t worldHeight)
 	// Add the values
 	player->sizeX = NM_PLAYER_SIZE_X * NM_SIZE_SCALE;
 	player->sizeY = NM_PLAYER_SIZE_Y * NM_SIZE_SCALE;
-	player->screenPosX = (NM_WINDOW_WIDTH / 2) - (player->sizeX / 2);
-	player->screenPosY = (NM_WINDOW_HEIGHT / 2) - (player->sizeY / 2);
+	player->screenPosX = (screenWidth / 2) - (player->sizeX / 2);
+	player->screenPosY = (screenHeight / 2) - (player->sizeY / 2);
 	player->worldPosX = (worldWidth * tileSize) / 2;
 	player->worldPosY = 14400.0;
 	player->isColliding = 1;
@@ -124,4 +125,10 @@ void movePlayerY(float y, float deltaTime)
 			}
 		}
 	}
+}
+
+void updatePlayerScreenPosition(int32_t screenWidth, int32_t screenHeight)
+{
+	player->screenPosX = (screenWidth / 2) - (player->sizeX / 2);
+	player->screenPosY = (screenHeight / 2) - (player->sizeY / 2);
 }

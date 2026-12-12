@@ -21,10 +21,10 @@
 
 // Protótipos das funções
 internalMethod void createWindow(void);
-internalMethod void draw(int16_t);
+internalMethod void draw(int16_t, int16_t);
 internalMethod void update(int16_t, int16_t);
 internalMethod void drawDebug(int16_t);
-internalMethod void initGame(int16_t, int16_t, int64_t);
+internalMethod void initGame(int16_t, int16_t, int32_t, int32_t, int64_t);
 internalMethod void exitGame(void);
 
 // Variables
@@ -32,7 +32,7 @@ float deltaFPS { 1.0 / NM_FPS };
 float deltaUPS { 1.0 / NM_UPS };
 int64_t seed { 123456789 };
 
-// EXP (Nicky): Método principal que controla o loop do jogo,
+// INFO (Nicky): Método principal que controla o loop do jogo,
 // taxa de quadros e taxa de atualização
 void gameLoop(void)
 {
@@ -50,16 +50,19 @@ void gameLoop(void)
 	uint8_t UPSCounter{ 0 };
 
 	// Iniciate the Game
-	initGame(SMALL_WIDTH, SMALL_HEIGHT, seed);
+	initGame(SMALL_WIDTH, SMALL_HEIGHT,	// TEMPORARY 
+			 GetScreenWidth(), 
+			 GetScreenHeight(), 
+			 seed);
 	
-	// NOTE (Nicky): GameLoop
+	// INFO (Nicky): GameLoop
 	while (!WindowShouldClose())
 	{
 		actualTime = std::chrono::high_resolution_clock::now();
 		timePassedF = actualTime - lastFrame;
 		timePassedU = actualTime - lastUpdate;
 
-		// NOTE (Nicky): If to update the Game Logic
+		// INFO (Nicky): If to update the Game Logic
 		if (timePassedU >= DELTA_UPS)
 		{
 			update(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
@@ -68,10 +71,12 @@ void gameLoop(void)
 			++UPSCounter;
 		}
 
-		// NOTE (Nicky): If to update the frame
+		updatePlayerScreenPosition(GetScreenWidth(), GetScreenHeight());
+
+		// INFO (Nicky): If to update the frame
 		if (timePassedF >= DELTA_FPS)
 		{
-			draw(SMALL_WIDTH);
+			draw(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
 
 			lastFrame = actualTime;
 			++FPSCounter;
@@ -103,13 +108,16 @@ void createWindow()
 // NOTE (Nicky): Method to draw all the graphics
 // and assets from the game
 internalMethod
-void draw(int16_t worldWidth)
+void draw(int16_t worldWidth, int16_t worldHeight)
 {
 	BeginDrawing();
 	ClearBackground(RAYWHITE);
 
 	// Draw the world
-	drawWorld(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
+	drawWorld(worldWidth,
+			  worldHeight,
+			  GetScreenWidth(),
+			  GetScreenHeight());
 
 	// Draw the entities
 
@@ -146,8 +154,7 @@ void update(int16_t worldWidth, int16_t worldHeight)
 	calcHitboxNextToThePlayer(playerIndexPositionX,
 							  playerIndexPositionY,
 							  worldWidth,			
-							  worldHeight);		
-
+							  worldHeight);
 // PLAYER LOGIC/PHYSICS
 }
 
@@ -172,7 +179,7 @@ void drawDebug(int16_t worldWidth)
 		{
 			Yposition += 50;
 		}
-		if (Xposition >= NM_WINDOW_WIDTH)
+		if (Xposition >= GetScreenWidth())
 		{
 			Xposition = 0;
 			++outOfWindow;
@@ -191,10 +198,14 @@ void drawDebug(int16_t worldWidth)
 }
 
 internalMethod
-void initGame(int16_t worldWidth, int16_t worldHeight, int64_t seed)
+void initGame(int16_t worldWidth, 
+			  int16_t worldHeight, 
+			  int32_t screenWidth,
+			  int32_t screenHeight,
+			  int64_t seed)
 {
 	tileInput();
-	createPlayer(worldWidth, worldHeight);
+	createPlayer(worldWidth, worldHeight, screenWidth, screenHeight);
 	generateWorld(sizeOfTheWorld, seed);
 	getTileSheet();
 }

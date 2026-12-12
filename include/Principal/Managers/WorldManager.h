@@ -51,7 +51,7 @@ const int32_t largeWorldSize{ LARGER_WIDTH * LARGER_HEIGHT };	// 20.160.000
 // Methods
 void generateWorld(wSize, int64_t);
 int8_t openSavedWorld(int32_t *);
-void drawWorld(int16_t, int16_t);
+void drawWorld(int16_t, int16_t, int32_t, int32_t);
 void closeWorld(void);
 
 // World Pointer
