@@ -106,7 +106,7 @@ Estruturas de Dados (Arrays, Vector, iterator).
 
 ### Clone este repositório em sua máquina local:
     
-    git clone https://github.com/seu-usuario/Terraria_Raylib.git
+    git clone https://github.com/NickyDeviley/Terraria_Raylib.git
 
 ### Certifique-se de que a Raylib e o CMake estão instalados e acessíveis no seu ambiente.
 
@@ -117,7 +117,7 @@ Estruturas de Dados (Arrays, Vector, iterator).
 
 ### Comandos
 
-  - Movimento do jogador: W (Cima), A (Esquerda), S (Direta), D (Baixo), P (Desliga/Liga Hitbox);
+  - Movimento do jogador: W (Cima), A (Esquerda), S (Baixo), D (Direita), P (Desliga/Liga Hitbox);
 
 ## Tecnologias:
 
