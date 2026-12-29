@@ -23,7 +23,7 @@ inline TileHitbox calcWorldHitBox(int32_t X, int32_t Y)
 	return(hitbox);
 }
 
-// EXP (Nicky): Método que calcula se duas hitbox se colidiram
+// INFO (Nicky): Method to verify if had a collision
 inline bool checkCollision(Hitbox* hitbox1, Hitbox* hitbox2)
 {
 	return(hitbox1->X < hitbox2->supD &&
@@ -32,7 +32,11 @@ inline bool checkCollision(Hitbox* hitbox1, Hitbox* hitbox2)
 		   hitbox1->infE > hitbox2->Y);
 }
 
-void calcHitboxNextToThePlayer(int32_t, int32_t, int32_t, int32_t);
+// INFO (Nicky): Method to apply gravity in entities
+//inline void entitiesGravity() {}
+
+void calcHitboxNextToThePlayer(int32_t, int32_t, 
+							   int32_t, int32_t);
 
 
 #endif

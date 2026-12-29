@@ -28,8 +28,8 @@
 #define NM_SIZE_SCALE 4
 
 // Apelidos para tipos existêntes
-using timePoint = std::chrono::high_resolution_clock::time_point;
-using duration = std::chrono::high_resolution_clock::duration;
+using TimePoint = std::chrono::high_resolution_clock::time_point;
+using Duration = std::chrono::high_resolution_clock::duration;
 
 // DELTA TIME do FPS e UPS, eles medem quanto tempo 
 // entre um quadro ou atualização de lógica ocorre 

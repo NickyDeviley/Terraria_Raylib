@@ -15,8 +15,8 @@ typedef struct MapTile
 {
 	TileID tileID = air;
 	//uint8_t wallID;
-	int16_t frameX = tileSize * (-1);
-	int16_t frameY = tileSize * (-1);
+	int16_t frameX = tileSize * (-1);	// Temporary
+	int16_t frameY = tileSize * (-1);	// Temporary
 
 } InfoTile;
 
@@ -49,10 +49,10 @@ const int32_t mediumWorldSize{ MEDIUM_WIDTH * MEDIUM_HEIGHT };	// 11.520.000
 const int32_t largeWorldSize{ LARGER_WIDTH * LARGER_HEIGHT };	// 20.160.000
 
 // Methods
-void generateWorld(wSize, int64_t);
+void createWorld(wSize, int16_t, int16_t, int64_t);
 int8_t openSavedWorld(int32_t *);
 void drawWorld(int16_t, int16_t, int32_t, int32_t);
-void closeWorld(void);
+void deleteWorld(void);
 
 // World Pointer
 extern InfoTile *world;

@@ -31,8 +31,8 @@ void calcHitboxNextToThePlayer(int32_t X,
 			if (hitbox_Y < 0 || hitbox_Y >= worldHeight) {continue;}
 			if (hitbox_X < 0 || hitbox_X >= worldWidth) {continue;}
 
-			for (uint8_t qtdTiles = 0; 
-				 qtdTiles < instanciateTiles.size();
+			for (uint8_t qtdTiles = 0, n = instanciateTiles.size();
+				 qtdTiles < n;
 				 ++qtdTiles)
 			{
 				if (world[(hitbox_Y * worldWidth) + hitbox_X].tileID == instanciateTiles[qtdTiles].ID)

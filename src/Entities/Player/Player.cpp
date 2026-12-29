@@ -24,10 +24,12 @@ void createPlayer(int16_t worldWidth, int16_t worldHeight,
 	player->sizeY = NM_PLAYER_SIZE_Y * NM_SIZE_SCALE;
 	player->screenPosX = (screenWidth / 2) - (player->sizeX / 2);
 	player->screenPosY = (screenHeight / 2) - (player->sizeY / 2);
-	player->worldPosX = (worldWidth * tileSize) / 2;
-	player->worldPosY = 14400.0;
+	player->worldPosX = 0.0f;//(worldWidth * tileSize) / 2;
+	player->worldPosY = 0.0f;
 	player->isColliding = 1;
-	player->speed = 1000.0;
+	player->onGround = 0;
+	player->Xspeed = 1000.0;
+	player->Yspeed = 1000.0;
 	player->playerColor = BLACK;
 	player->hitb = { player->worldPosX, player->worldPosY,
 					 player->worldPosX + player->sizeX,
@@ -66,31 +68,52 @@ void upPlayer(PlayerInput *input, float deltaTime)
 	}
 }
 
-void movePlayerX(float x, float deltaTime)
+void movePlayerX(float moveDirection, float deltaTime)
 {
 	// Move Player
-	player->worldPosX += x * player->speed * deltaTime;
-	float dx = x * player->speed * deltaTime;
+	player->worldPosX += moveDirection * player->Xspeed * deltaTime;
+	float dx {moveDirection * player->Xspeed * deltaTime};
 
 	// Update the hitbox position
 	updateCollision();
 
-	//
+	// Verify if player already collide
 	if (player->isColliding > 0)
 	{
 		// Check Collision
-		int32_t wantedPositionX{ 0 };
-		for (Hitbox& tileHb : worldTilesHitbox)
+		for (int tileHitboxIndex = 0;
+			 tileHitboxIndex < worldTilesHitbox.size();
+			 ++tileHitboxIndex)
 		{
-			if (checkCollision(&(player->hitb), &tileHb))
+			if (checkCollision(&(player->hitb), &worldTilesHitbox[tileHitboxIndex]))
 			{
-				if (dx > 0)		// Moving Right	
+				if (dx > 0)		 // Moving Right
 				{
-					player->worldPosX = (tileHb.X - player->sizeX);
+					// Veificar se o jogador pode subir
+					if (tryStepUp(&worldTilesHitbox[tileHitboxIndex]))
+					{
+						// Teleporto o jogador para cima do tile
+						player->worldPosY = (worldTilesHitbox[tileHitboxIndex].Y - player->sizeY);
+					}
+					else 
+					{
+						// Teleporto o jogador para trás
+						player->worldPosX = (worldTilesHitbox[tileHitboxIndex].X - player->sizeX);
+					}
 				}
 				else if (dx < 0) // Moving Left
 				{
-					player->worldPosX = tileHb.supD;
+					// Verificar se o jogador pode subir
+					if (tryStepUp(&worldTilesHitbox[tileHitboxIndex]))
+					{
+						// Teleporto o jogador para cima do tile
+						player->worldPosY = (worldTilesHitbox[tileHitboxIndex].Y - player->sizeY);
+					}
+					else
+					{
+						// Teleporto o jogador para trás
+						player->worldPosX = worldTilesHitbox[tileHitboxIndex].supD;
+					}
 				}
 				updateCollision();
 			}
@@ -98,14 +121,36 @@ void movePlayerX(float x, float deltaTime)
 	}
 }
 
-void movePlayerY(float y, float deltaTime)
+void movePlayerY(float moveDirection, float deltaTime)
 {
 	// Move Player
-	player->worldPosY += y * player->speed * deltaTime;
-	float dy = y * player->speed * deltaTime;
+	/*
+	if (input->jump.flags & BUTTON_PRESSED)
+	{
+		const float GRAVITY = 5000.0f;
+		const float maxFall = 4000.0f;
+		const float jumpStrength = -4500.0f;
+
+		player->onGround = 0;
+		if (player->onGround != 0)
+		{
+			player->Yspeed = jumpStrength;
+		}
+
+		player->Yspeed += GRAVITY * deltaTime;
+		if (player->Yspeed > maxFall)
+		{
+			player->Yspeed = maxFall;
+		}
+	}
+
+	player->worldPosY += player->Yspeed * deltaTime;
+	*/
+	player->worldPosY += moveDirection * player->Yspeed * deltaTime;
+	float dy = moveDirection * player->Yspeed * deltaTime;
 
 	updateCollision();
-	
+
 	if (player->isColliding > 0)
 	{
 		// Check Collision
@@ -113,9 +158,10 @@ void movePlayerY(float y, float deltaTime)
 		{
 			if (checkCollision(&(player->hitb), &tileHb))
 			{
-				if (dy > 0)		// Moving Down
+				if (dy > 0)			// Moving Down
 				{
 					player->worldPosY = (tileHb.Y - player->sizeY);
+					player->onGround = 1;
 				}
 				else if (dy < 0)	// Moving Up
 				{
@@ -125,6 +171,18 @@ void movePlayerY(float y, float deltaTime)
 			}
 		}
 	}
+}
+
+bool tryStepUp(TileHitbox *tileHb)
+{
+	// Get the height what player need to up
+	float upHeight {(player->worldPosY + player->sizeY) - tileHb->Y};
+
+	if (upHeight > tileSize)
+	{
+		return(false);
+	}
+	return(true);
 }
 
 void updatePlayerScreenPosition(int32_t screenWidth, int32_t screenHeight)

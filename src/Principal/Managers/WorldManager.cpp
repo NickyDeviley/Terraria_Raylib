@@ -12,7 +12,7 @@
 #include <random>
 
 InfoTile *world {};						// World Pointer
-wSize sizeOfTheWorld{ SMALL };			// Handle the World Size Selected by the Player
+wSize sizeOfTheWorld{};					// Handle the World Size Selected by the Player
 std::vector<int> worldSurfaceHeight;
 std::vector<int> terrainThickness;
 
@@ -21,7 +21,10 @@ internalMethod int8_t allocateWorld(int32_t);
 
 // INFO (Nicky): Method to create the world when
 // the player creates a new one
-void generateWorld(wSize worldProportions, int64_t seed)
+void createWorld(wSize worldProportions, 
+				 int16_t worldWidth, 
+				 int16_t worldHeight, 
+				 int64_t seed)
 {
 	// Create the var to verify if the allocation was
 	// made correctly
@@ -45,11 +48,11 @@ void generateWorld(wSize worldProportions, int64_t seed)
 	// and return a error if wasn't
 	if (isWorldInstanciate != 0)
 	{
-		std::cout << "ERRO AO GERAR O MUNDO!" << std::endl;
+		std::cout << "ERRO AO ALOCAR O MUNDO!" << std::endl;
 	}
 
 	// Generate the Surface
-	terrainWorm(SMALL_WIDTH, SMALL_HEIGHT, seed);
+	generateWorld(worldWidth, worldHeight, seed);
 
 }
 
@@ -166,7 +169,7 @@ int8_t openSavedWorld(int32_t* world)
 
 // INFO (Nicky): Method to saved the world and 
 // deallocate the memory
-void closeWorld()
+void deleteWorld()
 {
 	// Save the map in archive
 

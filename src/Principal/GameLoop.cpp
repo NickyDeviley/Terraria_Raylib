@@ -18,80 +18,90 @@
 #include "raylib.h"
 #include <iostream>
 #include <stdint.h>
+#include <thread>
 
 // Protótipos das funções
-internalMethod void createWindow(void);
-internalMethod void draw(int16_t, int16_t);
-internalMethod void update(int16_t, int16_t);
+internalMethod void createWindow(int32_t, int32_t);
+internalMethod void draw(GameConfig *,int16_t, int16_t);
+internalMethod void update(GameConfig *,int16_t, int16_t);
 internalMethod void drawDebug(int16_t);
-internalMethod void initGame(int16_t, int16_t, int32_t, int32_t, int64_t);
+internalMethod void initGame(GameConfig **, int32_t, int32_t, int64_t);
 internalMethod void exitGame(void);
 
 // Variables
-float deltaFPS { 1.0 / NM_FPS };
-float deltaUPS { 1.0 / NM_UPS };
+//float deltaFPS { 1.0 / NM_FPS };
+//float deltaUPS { 1.0 / NM_UPS };
+GameConfig* configuration {};
 int64_t seed { 123456789 };
 
 // INFO (Nicky): Método principal que controla o loop do jogo,
 // taxa de quadros e taxa de atualização
 void gameLoop(void)
 {
-	createWindow();
+	// TEMPORARY
+	sizeOfTheWorld = wSize::LARGE;
+	// TEMPORARY
 
-	// std::chrono::steady_clock::time_point
-	timePoint actualTime{ std::chrono::high_resolution_clock::now() };
-	timePoint lastFrame{ std::chrono::high_resolution_clock::now() };
-	timePoint lastUpdate{ std::chrono::high_resolution_clock::now() };
-	duration timePassedF{};
-	duration timePassedU{};
+	int worldWidth {0};
+	int worldHeight {0};
+	switch (sizeOfTheWorld)
+	{
+	case SMALL: {
+		worldWidth = SMALL_WIDTH;
+		worldHeight = SMALL_HEIGHT;
+	} break;
+	case MEDIUM: {
+		worldWidth = MEDIUM_WIDTH;
+		worldHeight = MEDIUM_HEIGHT;
+	} break;
+	case LARGE: {
+		worldWidth = LARGER_WIDTH;
+		worldHeight = LARGER_HEIGHT;
+	} break;
+	};
 
-	timePoint lastCheck{ std::chrono::high_resolution_clock::now() };
-	uint8_t FPSCounter{ 0 };
-	uint8_t UPSCounter{ 0 };
+	// Create the window
+	createWindow(NM_WINDOW_WIDTH,
+				 NM_WINDOW_HEIGHT);
 
 	// Iniciate the Game
-	initGame(SMALL_WIDTH, SMALL_HEIGHT,	// TEMPORARY 
-			 GetScreenWidth(), 
-			 GetScreenHeight(), 
+	initGame(&configuration,
+			 worldWidth,
+			 worldHeight,
 			 seed);
-	
+
 	// INFO (Nicky): GameLoop
 	while (!WindowShouldClose())
 	{
-		actualTime = std::chrono::high_resolution_clock::now();
-		timePassedF = actualTime - lastFrame;
-		timePassedU = actualTime - lastUpdate;
+		configuration->actualTime = std::chrono::high_resolution_clock::now();
+		configuration->timePassedF = configuration->actualTime - configuration->lastFrame;
+		configuration->timePassedU = configuration->actualTime - configuration->lastUpdate;
 
-		// INFO (Nicky): If to update the Game Logic
-		if (timePassedU >= DELTA_UPS)
+		// NOTE (Nicky): Move the if to a method with a loop
+
+		// INFO (Nicky): Update the Game Logic
+		if (configuration->timePassedU >= DELTA_UPS)
 		{
-			update(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
+			update(configuration, worldWidth, worldHeight);	// TEMPORARY
 
-			lastUpdate = actualTime;
-			++UPSCounter;
+			configuration->lastUpdate = configuration->actualTime;
 		}
 
 		updatePlayerScreenPosition(GetScreenWidth(), GetScreenHeight());
 
-		// INFO (Nicky): If to update the frame
-		if (timePassedF >= DELTA_FPS)
-		{
-			draw(SMALL_WIDTH, SMALL_HEIGHT);	// TEMPORARY
+		// Update window size if the player resizable
+		configuration->screenWidth = GetScreenWidth();
+		configuration->screenHeight = GetScreenHeight();
 
-			lastFrame = actualTime;
-			++FPSCounter;
-		}
+		// NOTE (Nicky): Move the if to a method with a loop
 
-		/* DEBUG
-		if ((std::chrono::steady_clock::now() - lastCheck) >= (nanoSec)NM_ONE_NANOSECOND)
+		// INFO (Nicky): Update the frame
+		if (configuration->timePassedF >= DELTA_FPS)
 		{
-			lastCheck = std::chrono::steady_clock::now();
-			std::cout << "FPS: " << static_cast<int>(FPSCounter) << std::endl;
-			std::cout << "UPS: " << static_cast<int>(UPSCounter) << std::endl;
-			FPSCounter = 0;
-			UPSCounter = 0;
+			draw(configuration, worldWidth, worldHeight);	// TEMPORARY
+
+			configuration->lastFrame = configuration->actualTime;
 		}
-		*/
 	}
 
 	exitGame();
@@ -99,16 +109,18 @@ void gameLoop(void)
 }
 
 internalMethod
-void createWindow()
+void createWindow(int32_t screenWidth, int32_t screenHeight)
 {
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-	InitWindow(NM_WINDOW_WIDTH, NM_WINDOW_HEIGHT, "Terraria Clone");
+	InitWindow(screenWidth, screenHeight, "Terraria Clone");
 }
 
-// NOTE (Nicky): Method to draw all the graphics
+// INFO (Nicky): Method to draw all the graphics
 // and assets from the game
 internalMethod
-void draw(int16_t worldWidth, int16_t worldHeight)
+void draw(GameConfig *config, 
+		  int16_t worldWidth, 
+		  int16_t worldHeight)
 {
 	BeginDrawing();
 	ClearBackground(RAYWHITE);
@@ -116,8 +128,8 @@ void draw(int16_t worldWidth, int16_t worldHeight)
 	// Draw the world
 	drawWorld(worldWidth,
 			  worldHeight,
-			  GetScreenWidth(),
-			  GetScreenHeight());
+			  config->screenWidth,
+			  config->screenHeight);
 
 	// Draw the entities
 
@@ -131,7 +143,9 @@ void draw(int16_t worldWidth, int16_t worldHeight)
 }
 
 internalMethod
-void update(int16_t worldWidth, int16_t worldHeight)
+void update(GameConfig *config, 
+			int16_t worldWidth, 
+			int16_t worldHeight)
 {
 // PLAYER LOGIC/PHYSICS
 
@@ -139,7 +153,7 @@ void update(int16_t worldWidth, int16_t worldHeight)
 	readPlayerInput(&playerI);
 
 	// Update Player based on input
-	upPlayer(&playerI, deltaFPS);
+	upPlayer(&playerI, config->deltaFPS);
 
 	// Get the center point of player hitbox
 	int32_t playerCenterX{ (int32_t)player->worldPosX + (player->sizeX / 2) };
@@ -163,7 +177,7 @@ void drawDebug(int16_t worldWidth)
 {
 	// Player Position
 	DrawText(TextFormat("PosX: %.2f \nPosY: %.2f",
-						player->worldPosX / tileSize, 
+						player->worldPosX / tileSize,
 						player->worldPosY / tileSize),
 						50, 50, 10, DARKGRAY);
 
@@ -198,26 +212,51 @@ void drawDebug(int16_t worldWidth)
 }
 
 internalMethod
-void initGame(int16_t worldWidth, 
-			  int16_t worldHeight, 
-			  int32_t screenWidth,
-			  int32_t screenHeight,
-			  int64_t seed)
+void initGame(GameConfig **config,
+			   int32_t worldWidth,
+			   int32_t worldHeight,
+			   int64_t seed)
 {
+	*config = (GameConfig *) malloc(sizeof(GameConfig));
+	
+	(*config)->actualTime = std::chrono::high_resolution_clock::now();
+	(*config)->lastFrame = std::chrono::high_resolution_clock::now();
+	(*config)->lastUpdate = std::chrono::high_resolution_clock::now();
+
+	(*config)->deltaFPS = 1.0 / NM_FPS;
+	(*config)->deltaUPS = 1.0 / NM_UPS;
+	(*config)->screenWidth = NM_WINDOW_WIDTH;		// Initial value 1280
+	(*config)->screenHeight = NM_WINDOW_HEIGHT;		// Initial value 768
+
 	tileInput();
-	createPlayer(worldWidth, worldHeight, screenWidth, screenHeight);
-	generateWorld(sizeOfTheWorld, seed);
+	
+	createPlayer(worldWidth, worldHeight, 
+				(*config)->screenWidth, 
+				(*config)->screenHeight);
+	
+	createWorld(sizeOfTheWorld, 
+				worldWidth,
+				worldHeight, 
+				seed);
 	getTileSheet();
 }
 
+void deleteConfiguration()
+{
+	free(configuration);
+	configuration = nullptr;
+}
+
 internalMethod
-void exitGame(void)
+void exitGame()
 {
 	// Deallocate the entities
 	deletePlayer();
 
 	// Deallocate the world and tiles
-	closeWorld();
+	deleteWorld();
 	deleteTiles();
 
+	// Dealloc the configurations
+	deleteConfiguration();
 }
